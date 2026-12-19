@@ -54,6 +54,7 @@ set(GLFW_LIBRARY_TYPE STATIC)
 set(GLFW_BUILD_EXAMPLES OFF)
 set(GLFW_BUILD_TESTS OFF)
 set(GLFW_BUILD_DOCS OFF)
+set(GLFW_BUILD_WAYLAND OFF)
 
 FetchContent_MakeAvailable(
 	glfw
@@ -103,9 +104,17 @@ if(GLSLC_FOUND)
 	# To compile shader file, use compile_shader function with a file name
 	# of a shader inside shaders directory. See example below:
 
-	# compile_shader(example.vert)
-	# compile_shader(example.frag)
+	compile_shader(cone.vert)
+	compile_shader(cone.frag)
 
 	add_custom_target(shaders DEPENDS ${_SHADER_BINARIES})
 	add_dependencies(${PROJECT_NAME} shaders)
 endif()
+
+# Absolute path to the directory with compiled shaders, used by the
+# application at runtime to load *.spv files.
+# GLFW_INCLUDE_NONE: the app uses Vulkan only, GLFW must not require GL headers.
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+	SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders"
+	GLFW_INCLUDE_NONE
+)
